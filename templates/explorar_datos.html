@@ -1,0 +1,107 @@
+$def with (estado, estadisticas, graficos, error)
+$var title: Explorar Datos
+$var paso: explorar
+
+$if error:
+  <div class="alert alert-error" role="alert">$error</div>
+
+$if estadisticas:
+  <section class="card">
+    <div class="card-header">
+      <h2>2. Exploración y Estadística Descriptiva</h2>
+      <span class="badge badge-cat">$estado.dataset_nombre</span>
+    </div>
+
+    <div class="grid-metrics">
+      <div class="metric-box">
+        <span class="metric-label">Registros (Filas)</span>
+        <span class="metric-value">$estadisticas['total_filas']</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">Variables (Columnas)</span>
+        <span class="metric-value">$estadisticas['total_columnas']</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">Valores Nulos Totales</span>
+        <span class="metric-value">$estadisticas['nulos_totales']</span>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom: 0.75rem;">Resumen Estadístico por Columna</h3>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Columna</th>
+            <th>Tipo</th>
+            <th>No Nulos</th>
+            <th>Nulos</th>
+            <th>Media</th>
+            <th>Desv. Estándar</th>
+            <th>Mínimo</th>
+            <th>Máximo</th>
+            <th>Moda</th>
+          </tr>
+        </thead>
+        <tbody>
+          $for col in estadisticas['resumen_columnas']:
+            <tr>
+              <td><strong>$col['nombre']</strong></td>
+              <td>
+                $ badge_cls = 'badge-num' if col['es_numerica'] else 'badge-cat'
+                <span class="badge $(badge_cls)">$(col['tipo'])</span>
+              </td>
+              <td>$col['no_nulos']</td>
+              <td>$col['nulos']</td>
+              <td>$col['media']</td>
+              <td>$col['desv_std']</td>
+              <td>$col['minimo']</td>
+              <td>$col['maximo']</td>
+              <td>$col['moda']</td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Primeros 5 Registros del Dataset</h2>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            $for col_name in estadisticas['preview_columnas']:
+              <th>$col_name</th>
+          </tr>
+        </thead>
+        <tbody>
+          $for fila in estadisticas['preview_filas']:
+            <tr>
+              $for celda in fila:
+                <td>$celda</td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  $if graficos:
+    <section class="card">
+      <div class="card-header">
+        <h2>Visualizaciones Exploratorias</h2>
+      </div>
+      <div class="grid-2">
+        $for graf in graficos:
+          <div class="chart-card">
+            <h3>$graf['titulo']</h3>
+            <img src="$(graf['ruta'])" alt="$(graf['titulo'])">
+          </div>
+      </div>
+    </section>
+
+  <div class="actions-row">
+    <a href="/cargar_csv" class="btn btn-secondary">&larr; Cargar otro CSV</a>
+    <a href="/preprocesar" class="btn btn-primary">Continuar a Pre-procesamiento &rarr;</a>
+  </div>

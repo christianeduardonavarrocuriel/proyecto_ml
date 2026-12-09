@@ -1,0 +1,39 @@
+$def with (error, aviso, estado)
+$var title: Cargar Dataset CSV
+$var paso: cargar
+
+<section class="card">
+  <div class="card-header">
+    <h2>1. Carga de Conjunto de Datos (CSV)</h2>
+  </div>
+  <p class="subtitle">
+    Sube un archivo en formato <strong>.csv</strong> con codificación <strong>UTF-8</strong> o <strong>Latin-1</strong> para iniciar el pipeline de ciencia de datos.
+  </p>
+
+  $if error:
+    <div class="alert alert-error" role="alert">$error</div>
+
+  $if aviso:
+    <div class="alert alert-warning" role="status">$aviso</div>
+
+  $if estado.tiene_dataset():
+    <div class="alert alert-success">
+      Dataset activo actual: <strong>$estado.dataset_nombre</strong>. Puedes continuar al módulo de exploración o cargar un nuevo archivo.
+    </div>
+
+  <form action="/cargar_csv" method="post" enctype="multipart/form-data">
+    <div class="upload-zone">
+      <div class="form-group">
+        <label for="archivo">Seleccionar archivo CSV</label>
+        <input type="file" id="archivo" name="archivo" accept=".csv" required>
+      </div>
+      <p class="subtitle">El archivo se almacenará de forma segura en <code>static/csv/</code> con un identificador único.</p>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Cargar Dataset</button>
+      $if estado.tiene_dataset():
+        <a href="/explorar_datos" class="btn btn-secondary">Ir a Exploración de Datos &rarr;</a>
+    </div>
+  </form>
+</section>

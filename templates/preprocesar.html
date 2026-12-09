@@ -1,0 +1,99 @@
+$def with (estado, columnas_info, resumen, error, aviso)
+$var title: Pre-procesamiento de Datos
+$var paso: preprocesar
+
+<section class="card">
+  <div class="card-header">
+    <h2>3. Pre-procesamiento y Selección de Variables</h2>
+    <span class="badge badge-cat">$estado.dataset_nombre</span>
+  </div>
+  <p class="subtitle">
+    Define las variables predictoras (<strong>X</strong>), la variable objetivo (<strong>y</strong>) y el método de escalado numérico. Las variables categóricas en <strong>X</strong> se codificarán automáticamente con <code>OneHotEncoder</code>.
+  </p>
+
+  $if error:
+    <div class="alert alert-error" role="alert">$error</div>
+
+  $if aviso:
+    <div class="alert alert-warning" role="status">$aviso</div>
+
+  $if resumen:
+    <div class="alert alert-success">
+      Pre-procesamiento aplicado correctamente. Se conservaron <strong>$resumen['filas_limpias']</strong> de $resumen['filas_originales'] registros y se generaron <strong>$(len(resumen['columnas_salida']) - 1)</strong> características transformadas.
+    </div>
+
+  <form action="/preprocesar" method="post">
+    <div class="form-group">
+      <label>Variables Predictoras / Independientes (X)</label>
+      <div class="check-list">
+        $for col in columnas_info:
+          $ chk = 'checked' if col['nombre'] in estado.columnas_x else ''
+          <label class="check-item">
+            <input type="checkbox" name="columnas_x" value="$(col['nombre'])" $chk>
+            <span>
+              <strong>$col['nombre']</strong><br>
+              <small style="color: var(--text-muted);">$col['tipo'] · $col['nulos'] nulos</small>
+            </span>
+          </label>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="columna_y">Variable Objetivo / Dependiente (y)</label>
+        <select id="columna_y" name="columna_y" required>
+          <option value="">-- Seleccione la variable objetivo --</option>
+          $for col in columnas_info:
+            $ sel_y = 'selected' if estado.columna_y == col['nombre'] else ''
+            <option value="$(col['nombre'])" $sel_y>
+              $col['nombre'] ($col['tipo'] · $col['unicos'] valores únicos)
+            </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="escalador">Escalado de Características Numéricas</label>
+        $ sel_std = 'selected' if (estado.escalador or 'standard') == 'standard' else ''
+        $ sel_mm = 'selected' if estado.escalador == 'minmax' else ''
+        <select id="escalador" name="escalador">
+          <option value="standard" $sel_std>
+            Estándar (StandardScaler: μ = 0, σ = 1)
+          </option>
+          <option value="minmax" $sel_mm>
+            Normalización Min-Max (MinMaxScaler: rango [0, 1])
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Aplicar Pre-procesamiento</button>
+      $if estado.tiene_preprocesamiento():
+        <a href="/entrenar" class="btn btn-secondary">Ir a Entrenar Modelo &rarr;</a>
+    </div>
+  </form>
+</section>
+
+$if resumen:
+  <section class="card">
+    <div class="card-header">
+      <h2>Vista Previa del Dataset Transformado (5 primeros registros)</h2>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            $for col_name in resumen['columnas_salida']:
+              <th>$col_name</th>
+          </tr>
+        </thead>
+        <tbody>
+          $for fila in resumen['preview_filas']:
+            <tr>
+              $for celda in fila:
+                <td>$celda</td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>

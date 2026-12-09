@@ -1,0 +1,109 @@
+$def with (estado, exito, error, aviso)
+$var title: Entrenamiento de Modelo
+$var paso: entrenar
+
+<section class="card">
+  <div class="card-header">
+    <h2>4. Selección de Algoritmo y Entrenamiento</h2>
+    <span class="badge badge-cat">Objetivo (y): $estado.columna_y</span>
+  </div>
+  <p class="subtitle">
+    Variables predictoras (<strong>X</strong>): <strong>$(', '.join(estado.columnas_x))</strong> · Escalador: <strong>$('StandardScaler' if estado.escalador == 'standard' else 'MinMaxScaler')</strong>
+  </p>
+
+  $if error:
+    <div class="alert alert-error" role="alert">$error</div>
+
+  $if aviso:
+    <div class="alert alert-warning" role="status">$aviso</div>
+
+  $if exito:
+    <div class="alert alert-success">
+      <strong>$exito</strong>
+    </div>
+
+  <form action="/entrenar" method="post">
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="tipo_modelo">Paradigma y Algoritmo de Aprendizaje</label>
+        <select id="tipo_modelo" name="tipo_modelo" required>
+          <option value="regresion" $('selected' if estado.tipo_modelo == 'regresion' else '')>
+            Regresión — Regresión Lineal (LinearRegression)
+          </option>
+          <option value="clasificacion" $('selected' if estado.tipo_modelo == 'clasificacion' else '')>
+            Clasificación — Regresión Logística (LogisticRegression)
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="porcentaje_train">Porcentaje de Entrenamiento (% Train / Prueba)</label>
+        <input type="number" id="porcentaje_train" name="porcentaje_train" min="50" max="90" value="80" required>
+      </div>
+
+      <div class="form-group">
+        <label for="seed">Semilla Aleatoria (seed para train_test_split)</label>
+        <input type="number" id="seed" name="seed" value="123" required>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Entrenar Modelo</button>
+      $if estado.tiene_modelo():
+        <a href="/static/modelos/$estado.modelo_nombre" download class="btn btn-secondary">
+          Descargar Modelo (.pkl)
+        </a>
+        <a href="/predecir" class="btn btn-primary">Realizar Predicciones &rarr;</a>
+    </div>
+  </form>
+</section>
+
+$if estado.tiene_modelo() and estado.metricas:
+  <section class="card">
+    <div class="card-header">
+      <h2>Evaluación del Modelo Entrenado</h2>
+      <span class="badge badge-num">
+        Train: $estado.metricas['train_samples'] · Test: $estado.metricas['test_samples']
+      </span>
+    </div>
+
+    $if estado.tipo_modelo == 'regresion':
+      <div class="grid-metrics">
+        <div class="metric-box">
+          <span class="metric-label">MSE (Error Cuadrático Medio)</span>
+          <span class="metric-value">$estado.metricas['MSE']</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">RMSE (Raíz MSE)</span>
+          <span class="metric-value">$estado.metricas['RMSE']</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">R² (Coef. Determinación)</span>
+          <span class="metric-value">$estado.metricas['R2']</span>
+        </div>
+      </div>
+    $else:
+      <div class="grid-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Accuracy (Exactitud)</span>
+          <span class="metric-value">$estado.metricas['Accuracy']</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Precision (Precisión)</span>
+          <span class="metric-value">$estado.metricas['Precision']</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Recall (Sensibilidad)</span>
+          <span class="metric-value">$estado.metricas['Recall']</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">F1-Score</span>
+          <span class="metric-value">$estado.metricas['F1_Score']</span>
+        </div>
+      </div>
+
+    $if estado.grafico_modelo:
+      <div class="chart-card">
+        <img src="$estado.grafico_modelo" alt="Gráfico de evaluación del modelo">
+      </div>
+  </section>

@@ -1,0 +1,80 @@
+$def with (estado, resultado, valores_previos, error)
+$var title: Predicciones
+$var paso: predecir
+
+<section class="card">
+  <div class="card-header">
+    <h2>5. Predicción con el Modelo Entrenado</h2>
+    <span class="badge badge-cat">Objetivo: $estado.columna_y</span>
+  </div>
+  <p class="subtitle">
+    Ingresa nuevos valores para las variables predictoras. El sistema aplicará automáticamente el mismo pre-procesamiento guardado en el <code>Pipeline</code> serializado (<code>$estado.modelo_nombre</code>).
+  </p>
+
+  $if error:
+    <div class="alert alert-error" role="alert">$error</div>
+
+  $if resultado:
+    <div class="prediction-result">
+      <div class="label">
+        $if estado.tipo_modelo == 'regresion':
+          Valor Estimado para $estado.columna_y
+        $else:
+          Clase Predicha para $estado.columna_y
+      </div>
+      <div class="value">$resultado['prediccion']</div>
+    </div>
+
+    $if resultado['probabilidades']:
+      <div class="card" style="box-shadow: none; background: var(--bg-subtle);">
+        <h3 style="margin-bottom: 0.75rem;">Probabilidades por Clase</h3>
+        <div class="prob-bar-wrap">
+          $for item in resultado['probabilidades']:
+            $ ancho_barra = str(item['probabilidad']) + '%'
+            <div class="prob-row">
+              <div class="prob-header">
+                <span>$item['clase']</span>
+                <span>$item['probabilidad']%</span>
+              </div>
+              <div class="prob-track">
+                <div class="prob-fill" style="width: $ancho_barra;"></div>
+              </div>
+            </div>
+        </div>
+      </div>
+
+  <form action="/predecir" method="post">
+    <div class="grid-2">
+      $for col in estado.columnas_x:
+        $ input_id = 'input_' + col
+        $ val_prev = valores_previos.get(col, '')
+        <div class="form-group">
+          <label for="$(input_id)">$col</label>
+          $if col in estado.numericas_x:
+            <input
+              type="number"
+              step="any"
+              id="$(input_id)"
+              name="$(col)"
+              value="$(val_prev)"
+              placeholder="Ingrese un valor numérico"
+              required
+            >
+          $else:
+            <select id="$(input_id)" name="$(col)" required>
+              <option value="">-- Seleccione una categoría --</option>
+              $for cat in estado.categorias_x.get(col, []):
+                $ sel_cat = 'selected' if val_prev == cat else ''
+                <option value="$(cat)" $sel_cat>$cat</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Ejecutar Predicción</button>
+      <a href="/static/modelos/$estado.modelo_nombre" download class="btn btn-secondary">
+        Descargar Modelo (.pkl)
+      </a>
+    </div>
+  </form>
+</section>

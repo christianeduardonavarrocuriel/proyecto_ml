@@ -1,0 +1,69 @@
+$def with (content)
+$ estado = estado_actual()
+$ paso = getattr(content, 'paso', 'cargar')
+$ titulo = getattr(content, 'title', 'Pipeline de Machine Learning')
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>$titulo - Fundamentos de IA</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Laboratorio ML Supervisado</h1>
+        <p>Arquitectura MVC · Python 3.12 · web.py · scikit-learn</p>
+      </div>
+      <div class="status-pills">
+        $if estado.tiene_dataset():
+          <span class="status-pill">Dataset: $estado.dataset_nombre</span>
+        $else:
+          <span class="status-pill">Sin dataset activo</span>
+        $if estado.tiene_modelo():
+          <span class="status-pill">Modelo listo ($estado.tipo_modelo)</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="pipeline-nav" aria-label="Etapas del pipeline de Machine Learning">
+    <ul class="pipeline-steps">
+      <li>
+        <a href="/cargar_csv" class="$('active' if paso == 'cargar' else '')">
+          <span class="step-num">1</span> Cargar CSV
+        </a>
+      </li>
+      <li>
+        <a href="/explorar_datos" class="$('active' if paso == 'explorar' else ('' if estado.tiene_dataset() else 'disabled'))">
+          <span class="step-num">2</span> Explorar Datos
+        </a>
+      </li>
+      <li>
+        <a href="/preprocesar" class="$('active' if paso == 'preprocesar' else ('' if estado.tiene_dataset() else 'disabled'))">
+          <span class="step-num">3</span> Pre-procesar
+        </a>
+      </li>
+      <li>
+        <a href="/entrenar" class="$('active' if paso == 'entrenar' else ('' if estado.tiene_preprocesamiento() else 'disabled'))">
+          <span class="step-num">4</span> Entrenar Modelo
+        </a>
+      </li>
+      <li>
+        <a href="/predecir" class="$('active' if paso == 'predecir' else ('' if estado.tiene_modelo() else 'disabled'))">
+          <span class="step-num">5</span> Predecir
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    $:content
+  </main>
+
+  <footer>
+    Proyecto Final de Fundamentos de IA · Flujo End-to-End de Aprendizaje Supervisado
+  </footer>
+</body>
+</html>
